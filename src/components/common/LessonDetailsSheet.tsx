@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BookOpen, CalendarDays, Clock, Layers, MapPin, PencilLine, User, X } from 'lucide-react';
+import { BookOpen, CalendarDays, CheckSquare, Clock, Layers, MapPin, PencilLine, User, X } from 'lucide-react';
 import { getLessonChangeDetails, type LessonDay } from '../../domain/lessonChanges';
 import { lessonChangeStyles } from './lessonChangeStyles';
 import { useDataStore } from '../../stores/dataStore';
 import { useSettingsStore } from '../../stores/settingsStore';
-import type { Lesson, TestMark, TimetableHour } from '../../types/bakalari';
+import type { Homework, Lesson, TestMark, TimetableHour } from '../../types/bakalari';
 import { cleanLessonGroup } from '../../utils/textUtils';
 import { MaterialMorphingLoader } from './MaterialMorphingLoader';
 import { TimetableDetailsSheet } from './TimetableDetailsSheet';
@@ -83,11 +83,13 @@ interface LessonDetailsSheetProps {
   isTopicLoading: boolean;
   testSlot?: TestSlot;
   testMark?: TestMark;
+  /** Open homework due in this lesson. */
+  homework?: readonly Homework[];
   onClose: () => void;
 }
 
 export function LessonDetailsSheet({
-  lesson, day, hour, permanent, className, topic, isTopicLoading, testSlot, testMark, onClose,
+  lesson, day, hour, permanent, className, topic, isTopicLoading, testSlot, testMark, homework, onClose,
 }: LessonDetailsSheetProps) {
   const { t } = useSettingsStore();
   const permanentDays = useDataStore((state) => state.permanentTimetable.days);
@@ -221,6 +223,21 @@ export function LessonDetailsSheet({
           <MaterialMorphingLoader size={16} className="shrink-0 text-m3-primary" />
           {t('loadingLessonTopic')}
         </p>
+      )}
+      {homework && homework.length > 0 && (
+        <section className="rounded-m3-xl bg-emerald-500/15 px-3 pb-3 pt-4">
+          <h3 className="flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+            <CheckSquare aria-hidden="true" className="size-4 shrink-0" />
+            {t('homework')}
+          </h3>
+          <ul className="mt-1.5 space-y-2 pl-[2px]">
+            {homework.map((item) => (
+              <li key={item.id} className="break-words whitespace-pre-wrap text-sm font-medium leading-relaxed">
+                {item.content.trim() || item.subjectName || item.subjectAbbrev}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       {testSlot && <LessonTestMark slot={testSlot} mark={testMark} />}
     </TimetableDetailsSheet>

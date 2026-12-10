@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import {
   X,
   ExternalLink,
@@ -13,6 +13,14 @@ import { useDataStore } from './stores/dataStore';
 import { useNavigationMode } from './hooks/useNavigationMode';
 import { useBackDismiss } from './native/backDismiss';
 import { useKeyboardOpen } from './native/keyboard';
+import { NotificationStatus, getNotificationStatus } from './native/bridge';
+import {
+  clearNotificationIntro,
+  isNotificationIntroPending,
+  markNotificationIntroPending,
+  needsNotificationIntro,
+} from './native/notificationIntro';
+import { NotificationIntroPage } from './pages/NotificationIntroPage';
 import { schoolModuleUrl, schoolWebUrl } from './utils/schoolWebUrl';
 
 import { TopAppBar } from './components/layout/TopAppBar';
@@ -120,6 +128,42 @@ export const App: React.FC = () => {
   }, [initAuth]);
 
 
+  // Set while the one-time notifications screen stands between signing in and the app.
+  const [introStatus, setIntroStatus] = useState<NotificationStatus | null>(null);
+  // True from sign-in until the notification status is known, so the app never shows for a moment first.
+  const [introChecking, setIntroChecking] = useState(isNotificationIntroPending);
+
+  const checkNotificationIntro = useCallback(async () => {
+    if (!isNotificationIntroPending()) {
+      setIntroChecking(false);
+      return;
+    }
+    const auth = useAuthStore.getState();
+    // A demo account never syncs, so there is nothing to notify about.
+    if (!auth.isAuthenticated && !auth.isMockMode) return;
+    const status = auth.isMockMode ? null : await getNotificationStatus();
+    if (needsNotificationIntro(status)) setIntroStatus(status);
+    else clearNotificationIntro();
+    setIntroChecking(false);
+  }, []);
+
+  useEffect(() => {
+    void checkNotificationIntro();
+  }, [checkNotificationIntro, isAuthenticated, isMockMode]);
+
+  const handleLoginSuccess = useCallback(() => {
+    markNotificationIntroPending();
+    setIntroChecking(true);
+    void checkNotificationIntro();
+    setActiveScreen('home');
+  }, [checkNotificationIntro, setActiveScreen]);
+
+  const handleIntroDone = useCallback(() => {
+    clearNotificationIntro();
+    setIntroStatus(null);
+    setActiveScreen('home');
+  }, [setActiveScreen]);
+
   const isLoginScreen = shownScreen === 'login' || (!isAuthenticated && !isMockMode);
 
   const containerPadding = isLoginScreen
@@ -132,14 +176,14 @@ export const App: React.FC = () => {
 
   const renderActiveScreen = () => {
     if (!isAuthenticated && !isMockMode) {
-      return <LoginPage onSuccess={() => setActiveScreen('home')} />;
+      return <LoginPage onSuccess={handleLoginSuccess} />;
     }
 
     switch (shownScreen) {
       case 'home':
         return <HomePage />;
       case 'login':
-        return <LoginPage onSuccess={() => setActiveScreen('home')} />;
+        return <LoginPage onSuccess={handleLoginSuccess} />;
       case 'marks':
         return <MarksPage />;
       case 'timetable':
@@ -170,6 +214,11 @@ export const App: React.FC = () => {
         return <HomePage />;
     }
   };
+
+  if (isAuthenticated && !isMockMode) {
+    if (introStatus) return <NotificationIntroPage initialStatus={introStatus} onDone={handleIntroDone} />;
+    if (introChecking) return <div className="min-h-screen bg-m3-surface" />;
+  }
 
   return (
     <div className={`safe-x min-h-screen bg-m3-surface text-m3-on-surface flex flex-col font-sans antialiased selection:bg-m3-primary/20 ${containerPadding}`}>

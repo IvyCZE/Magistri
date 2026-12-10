@@ -8,13 +8,13 @@ export const lessonChangeStyles = {
   },
   added: {
     Icon: CalendarPlus,
-    background: 'bg-emerald-500/15',
-    color: 'text-emerald-700 dark:text-emerald-300',
+    background: 'bg-amber-500/15',
+    color: 'text-amber-700 dark:text-amber-300',
   },
   room: {
     Icon: MapPin,
-    background: 'bg-sky-500/15',
-    color: 'text-sky-700 dark:text-sky-300',
+    background: 'bg-amber-500/15',
+    color: 'text-amber-700 dark:text-amber-300',
   },
   substitution: {
     Icon: ArrowRightLeft,

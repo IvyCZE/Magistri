@@ -18,9 +18,23 @@ Welcome to the project repository. Any AI agent working on this codebase must ad
 
 ### 3. Versioning
 - `package.json` `version` is the single source of truth (`MAJOR.MINOR.PATCH`); Android `versionName` and `versionCode` are derived from it.
-- When finishing a user-visible change that will be deployed to web only, bump the **patch** version.
-- Any change in `android/` or any new native Capacitor plugin is a **minor** bump (resets patch to 0). Android release bumps are normally done by the owner.
+- Only the minor (`Y`) or the patch (`Z`) of `x.y.z` may be bumped. Never bump the major.
+- **Minor (`Y`) bump:** required for any change in `android/` or any new native Capacitor plugin. It resets `Z` to 0. After a `Y` bump, do **not** bump anything again (neither `Y` nor `Z`) until that version has been released on GitHub. Further work before the release stays in the same unreleased version.
+- **Patch (`Z`) bump:** for a user-visible change that will be deployed to web only. After a `Z` bump you may still bump `Y` later (and set `Z` to 0) if a change needs it.
+- Check whether the current version is already released on GitHub (published tag or release) before bumping. When unsure, ask the owner. Android release bumps are normally done by the owner.
 - Keep minor and patch at or below 99.
+
+### 4. Asking the Owner Questions
+- The `AskUser` tool does not work in Paseo, the environment the owner uses. Ask clarifying questions as plain text in the chat instead, list the options in the message, and wait for the answer.
+
+### 5. GitHub Releases
+- Releases are published on the public repository `IvyCZE/Magistri`. Tag `vX.Y.Z`, title `Magistři vX.Y.Z`, target `main`, published (not a draft or pre-release).
+- Assets: `magistri-X.Y.Z-release.apk` (signed with the existing release key, built from the published source) and `magistri-X.Y.Z-release.apk.sha256` (plain `sha256sum` output for that file name).
+- The notes are written in Czech and always have this structure:
+  1. `## Co je nového`
+  2. One bullet per user-visible area, starting with the area in bold (for example **Zprávy**, **Rozvrh**, **Oznámení**), followed by short plain sentences about what the user sees. Cover every user-visible change since the previous release (use `JOURNAL.md`). Leave out tests, refactors and other internal work.
+  3. `Pro Android stáhněte \`magistri-X.Y.Z-release.apk\`. Kontrolní součet ověříte příkazem \`sha256sum -c magistri-X.Y.Z-release.apk.sha256\`.`
+  4. `[Zdrojový kód vX.Y.Z](https://github.com/IvyCZE/Magistri/archive/refs/tags/vX.Y.Z.tar.gz) · [Licence závislostí](https://github.com/IvyCZE/Magistri/blob/vX.Y.Z/THIRD_PARTY_NOTICES.md)`
 
 ---
 

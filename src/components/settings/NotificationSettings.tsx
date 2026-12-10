@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { App as CapacitorApp } from '@capacitor/app';
-import { Bell, BatteryCharging, CheckSquare, Calendar, GraduationCap, MessageSquare, Moon } from 'lucide-react';
+import { Bell, BatteryCharging, CheckSquare, Calendar, CalendarClock, GraduationCap, MessageSquare, Moon } from 'lucide-react';
 import { NotificationCategory, useSettingsStore } from '../../stores/settingsStore';
 import {
   NotificationStatus,
@@ -8,16 +8,18 @@ import {
   openSystemSettings,
   requestNotificationPermission,
 } from '../../native/bridge';
+import { NOTIFICATION_ASKED_KEY } from '../../native/notificationIntro';
 import { TranslationKey } from '../../i18n/translations';
 import { groupRadius, STANDALONE_RADIUS } from '../../utils/groupRadius';
 
-const ASKED_KEY = 'b_notif_asked';
+const ASKED_KEY = NOTIFICATION_ASKED_KEY;
 
 const CATEGORIES: Array<{ key: NotificationCategory; labelKey: TranslationKey; icon: React.ComponentType<{ className?: string }> }> = [
   { key: 'marks', labelKey: 'notifyMarks', icon: GraduationCap },
   { key: 'messages', labelKey: 'notifyMessages', icon: MessageSquare },
   { key: 'timetable', labelKey: 'notifyTimetable', icon: Calendar },
   { key: 'homework', labelKey: 'notifyHomework', icon: CheckSquare },
+  { key: 'summary', labelKey: 'notifySummary', icon: CalendarClock },
 ];
 
 const minutesToTime = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;

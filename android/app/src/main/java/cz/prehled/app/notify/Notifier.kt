@@ -45,6 +45,7 @@ class Notifier(context: Context) {
         channel(NotifyCategory.MESSAGES, "Zprávy", "Messages", "Nové zprávy a nástěnka", "New messages and noticeboard posts")
         channel(NotifyCategory.TIMETABLE, "Změny v rozvrhu", "Timetable changes", "Zrušené hodiny, suplování a změny učeben", "Cancelled lessons, substitutions and room changes")
         channel(NotifyCategory.HOMEWORK, "Úkoly", "Homework", "Nové domácí úkoly", "New homework")
+        channel(NotifyCategory.SUMMARY, "Přehled na další školní den", "Next school day", "Testy a úkoly na další školní den, po skončení vyučování", "Tests and homework for the next school day, sent after school")
         channel(NotifyCategory.ACCOUNT, "Přihlášení", "Account", "Upozornění, když je potřeba se znovu přihlásit", "Reminder when you need to sign in again")
     }
 

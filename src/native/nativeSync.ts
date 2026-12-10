@@ -26,6 +26,7 @@ function pushPreferences() {
     notifyMessages: s.notifications.messages,
     notifyTimetable: s.notifications.timetable,
     notifyHomework: s.notifications.homework,
+    notifySummary: s.notifications.summary,
     nightRestEnabled: s.nightRest.enabled,
     nightStartMinutes: s.nightRest.start,
     nightEndMinutes: s.nightRest.end,

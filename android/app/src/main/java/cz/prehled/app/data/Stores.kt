@@ -109,6 +109,8 @@ data class Prefs(
     val notifyMessages: Boolean = true,
     val notifyTimetable: Boolean = true,
     val notifyHomework: Boolean = true,
+    /** After school: the tests and homework of the next school day. */
+    val notifySummary: Boolean = true,
     /** Nothing is fetched at night, so nothing is notified either. */
     val nightRestEnabled: Boolean = true,
     val nightStartMinutes: Int = 22 * 60,
@@ -136,6 +138,7 @@ data class Prefs(
                 notifyMessages = o.optBoolean("notifyMessages", true),
                 notifyTimetable = o.optBoolean("notifyTimetable", true),
                 notifyHomework = o.optBoolean("notifyHomework", true),
+                notifySummary = o.optBoolean("notifySummary", true),
                 nightRestEnabled = o.optBoolean("nightRestEnabled", true),
                 nightStartMinutes = minutes(o, "nightStartMinutes", 22 * 60),
                 nightEndMinutes = minutes(o, "nightEndMinutes", 5 * 60 + 30),
@@ -183,6 +186,9 @@ interface StateStore {
 
     /** True once per expired session: the "sign in again" notice must not repeat. */
     fun claimExpiredNotice(): Boolean
+
+    /** True the first time it is called for a date (YYYY-MM-DD): the after-school summary is sent once a day. */
+    fun claimSummary(date: String): Boolean
     fun clear()
 }
 
@@ -220,6 +226,14 @@ class FileStateStore(private val file: File) : StateStore {
         val o = read()
         if (!o.optBoolean("sessionExpired") || o.optBoolean("expiredNoticeSent")) return false
         write(o.put("expiredNoticeSent", true))
+        return true
+    }
+
+    @Synchronized
+    override fun claimSummary(date: String): Boolean {
+        val o = read()
+        if (o.optString("summarySentFor") == date) return false
+        write(o.put("summarySentFor", date))
         return true
     }
 

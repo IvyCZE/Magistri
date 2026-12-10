@@ -6,6 +6,7 @@ import { LessonCard } from '../common/LessonCard';
 import { formatCzechDate, getAppDate, getCurrentTimetableHour, parseTimeToMinutes, getTimetableHourProgress, formatHourTime, getDayOfWeekName } from '../../utils/dateUtils';
 import { getHolidayInfo } from '../../utils/holidayUtils';
 import { selectTimetableDay } from '../../domain/timetableSelection';
+import { homeworkDueInLesson } from '../../domain/lessonHomework';
 
 export const TimetableWidget: React.FC = () => {
   const {
@@ -15,6 +16,7 @@ export const TimetableWidget: React.FC = () => {
     timetable,
     getCachedTimetableWeek,
     testMarks,
+    homeworks,
     lastUpdated,
     isTimetableLoading,
     isRefreshing,
@@ -263,6 +265,7 @@ export const TimetableWidget: React.FC = () => {
                       variant="widget"
                       isOngoing={isHourCurrent}
                       testMark={!isShowingPermanent && todayData ? testMarks.find((m) => m.date === todayData.date && Number(m.hourId) === Number(hour.id)) || null : null}
+                      homework={!isShowingPermanent ? homeworkDueInLesson(homeworks, todayData, lesson) : undefined}
                       onClick={() => setActiveScreen('timetable')}
                     />
 

@@ -65,7 +65,7 @@ export const DEFAULT_BOTTOM_NAV_ENABLED: Record<BottomNavItemKey, boolean> = {
   substitutions: false,
 };
 
-export type NotificationCategory = 'marks' | 'messages' | 'timetable' | 'homework';
+export type NotificationCategory = 'marks' | 'messages' | 'timetable' | 'homework' | 'summary';
 
 /** Background checks (and so notifications) pause during this time of night. */
 export interface NightRest {
@@ -80,6 +80,7 @@ export const DEFAULT_NOTIFICATIONS: Record<NotificationCategory, boolean> = {
   messages: true,
   timetable: true,
   homework: true,
+  summary: true,
 };
 
 export const DEFAULT_NIGHT_REST: NightRest = { enabled: true, start: 22 * 60, end: 5 * 60 + 30 };

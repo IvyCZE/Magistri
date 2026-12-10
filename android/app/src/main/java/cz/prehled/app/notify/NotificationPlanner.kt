@@ -16,6 +16,7 @@ enum class NotifyCategory(val channelId: String) {
     MESSAGES("messages"),
     TIMETABLE("timetable"),
     HOMEWORK("homework"),
+    SUMMARY("summary"),
     ACCOUNT("account"),
 }
 
@@ -52,6 +53,41 @@ object NotificationPlanner {
         if (prefs.notifyTimetable && items.timetableChanges.isNotEmpty()) out += timetable(items.timetableChanges, s, now.toLocalDate())
         if (prefs.notifyHomework && items.homework.isNotEmpty()) out += homework(items.homework, s)
         return out
+    }
+
+    /** "Zítra (7. 10.): 2 testy a 1 úkol", with the subjects named underneath. */
+    fun summary(summary: DaySummary, prefs: Prefs, today: LocalDate): NotificationSpec {
+        val s = Strings(prefs.language != "en")
+        val date = summary.date
+        val dayLabel = if (date == today.plusDays(1)) s.pick("Zítra", "Tomorrow") else weekdayName(date, s)
+        val counts = listOfNotNull(
+            summary.tests.size.takeIf { it > 0 }?.let { n ->
+                if (s.cs) czechCount(n, "test", "testy", "testů") else "$n ${if (n == 1) "test" else "tests"}"
+            },
+            summary.homework.size.takeIf { it > 0 }?.let { n ->
+                if (s.cs) czechCount(n, "úkol", "úkoly", "úkolů") else "$n homework ${if (n == 1) "task" else "tasks"}"
+            },
+        )
+        val lines = listOfNotNull(
+            summary.tests.takeIf { it.isNotEmpty() }?.let { s.pick("Testy: ", "Tests: ") + it.distinct().joinToString(", ") },
+            summary.homework.takeIf { it.isNotEmpty() }?.let { s.pick("Úkoly: ", "Homework: ") + it.distinct().joinToString(", ") },
+        )
+        return NotificationSpec(
+            NotifyCategory.SUMMARY,
+            "$dayLabel (${date.dayOfMonth}. ${date.monthValue}.): " + counts.joinToString(s.pick(" a ", " and ")),
+            clip(lines.joinToString(" · ")),
+            if (lines.size > 1) lines else emptyList(),
+            DeepLinks.open("timetable"),
+        )
+    }
+
+    private fun czechCount(n: Int, one: String, few: String, many: String) =
+        "$n " + when (n) { 1 -> one; in 2..4 -> few; else -> many }
+
+    private fun weekdayName(date: LocalDate, s: Strings): String {
+        val cs = listOf("Pondělí", "Úterý", "Středa", "Čtvrtek", "Pátek", "Sobota", "Neděle")
+        val en = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+        return (if (s.cs) cs else en)[date.dayOfWeek.value - 1]
     }
 
     fun sessionExpired(prefs: Prefs, now: LocalDateTime): NotificationSpec {

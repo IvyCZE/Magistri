@@ -1,12 +1,12 @@
 import React from 'react';
-import { Lesson, TestMark, TimetableHour } from '../../types/bakalari';
+import { Homework, Lesson, TestMark, TimetableHour } from '../../types/bakalari';
 import { useDataStore } from '../../stores/dataStore';
 import { useAuthStore } from '../../stores/authStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { getLessonChangeDetails, type LessonDay } from '../../domain/lessonChanges';
 import { lessonChangeStyles } from './lessonChangeStyles';
 import { cleanLessonGroup } from '../../utils/textUtils';
-import { GraduationCap, MapPin, PencilLine, User } from 'lucide-react';
+import { CheckSquare, GraduationCap, MapPin, PencilLine, User } from 'lucide-react';
 
 export type LessonCardVariant = 'full' | 'compact' | 'matrix' | 'widget';
 
@@ -20,6 +20,7 @@ interface LessonCardProps {
   /** Corner classes for the full variant, so a list can join its cards. */
   radiusClass?: string;
   testMark?: TestMark | null; // user-flagged "test being written" for this hour
+  homework?: readonly Homework[]; // open homework due in this lesson
   onClick?: () => void;
 }
 
@@ -154,6 +155,7 @@ export const LessonCard: React.FC<LessonCardProps> = ({
   compact = false,
   radiusClass = 'rounded-m3-2xl',
   testMark,
+  homework,
   onClick,
 }) => {
   const teachers = useDataStore((state) => state.teachers);
@@ -215,8 +217,10 @@ export const LessonCard: React.FC<LessonCardProps> = ({
   const subjectDecoration = kind === 'canceled' ? 'line-through' : '';
   const ChangeIcon = changeStyle?.Icon;
   const hasTest = Boolean(testMark);
+  const hasHomework = Boolean(homework?.length);
   const containerBg = changeStyle ? `${changeStyle.background} text-m3-on-surface`
     : hasTest ? 'bg-pink-500/15 text-pink-700 dark:text-pink-300'
+      : hasHomework ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
       : 'bg-[color-mix(in_srgb,var(--m3-surface-container-high)_95%,var(--m3-on-surface))] hover:bg-[color-mix(in_srgb,var(--m3-surface-container-highest)_95%,var(--m3-on-surface))] dark:bg-m3-surface-container-high dark:hover:bg-m3-surface-container-highest text-m3-on-surface';
 
   const displayGroup = cleanLessonGroup(lesson.group, userClassName);
@@ -290,6 +294,9 @@ export const LessonCard: React.FC<LessonCardProps> = ({
           ) : ChangeIcon && (
             <ChangeIcon className={`size-3.5 shrink-0 ${changeColor}`} />
           )}
+          {hasHomework && (
+            <CheckSquare aria-label={t('lessonHomeworkBadge')} className="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          )}
         </div>
 
         {/* Teacher code */}
@@ -355,6 +362,12 @@ export const LessonCard: React.FC<LessonCardProps> = ({
                 Test
               </span>
             )}
+            {hasHomework && (
+              <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500 text-white flex items-center gap-1">
+                <CheckSquare className="w-3 h-3" />
+                {t('lessonHomeworkBadge')}
+              </span>
+            )}
             {lesson.subjectAbbrev && (
               <span className={`text-xs font-bold font-display ${subjectColor || 'text-m3-primary'} ${subjectDecoration}`}>
                 {lesson.subjectAbbrev}
@@ -366,6 +379,12 @@ export const LessonCard: React.FC<LessonCardProps> = ({
         {hasTest && testMark?.description ? (
           <p className="text-xs font-bold text-pink-600 dark:text-pink-300 line-clamp-1 mt-0.5">
             {testMark.description}
+          </p>
+        ) : null}
+
+        {hasHomework && homework?.[0].content ? (
+          <p className="text-xs font-bold text-emerald-700 dark:text-emerald-300 line-clamp-1 mt-0.5">
+            {homework[0].content}
           </p>
         ) : null}
 

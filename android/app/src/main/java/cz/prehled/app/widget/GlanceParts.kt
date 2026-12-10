@@ -88,15 +88,19 @@ internal fun WidgetShell(
                     if (subtitle != null) Text(subtitle, style = textStyle(colors.cp("onSurfaceVariant"), 11), maxLines = 1)
                 }
             }
-            when (input.status) {
-                WidgetStatus.Ready -> body()
-                WidgetStatus.Demo -> StatusText(input.text.demo, colors)
-                WidgetStatus.SignedOut -> StatusText(input.text.signedOut, colors)
-                WidgetStatus.SessionExpired -> StatusText(input.text.sessionExpired, colors)
-                WidgetStatus.Loading -> StatusText(input.text.loading, colors)
+            // The one weighted child: it takes all the room above the note. A second weighted
+            // child (a spacer pushing the note down) would split the free height with the list
+            // and cut it off at half the widget whenever the "Updated ... ago" note shows.
+            Column(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
+                when (input.status) {
+                    WidgetStatus.Ready -> body()
+                    WidgetStatus.Demo -> StatusText(input.text.demo, colors)
+                    WidgetStatus.SignedOut -> StatusText(input.text.signedOut, colors)
+                    WidgetStatus.SessionExpired -> StatusText(input.text.sessionExpired, colors)
+                    WidgetStatus.Loading -> StatusText(input.text.loading, colors)
+                }
             }
             (if (section != null) input.staleNoteFor(section) else input.staleNote)?.let {
-                Spacer(GlanceModifier.defaultWeight())
                 Text(it, style = textStyle(colors.cp("onSurfaceVariant"), 10), maxLines = 1)
             }
         }

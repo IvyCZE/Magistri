@@ -4,6 +4,7 @@ import { bakalariApi, normalizeSchoolUrl } from '../api/client';
 import { MOCK_USER } from '../api/mockData';
 import { useDataStore } from './dataStore';
 import { checkInternet } from './connectionFacts';
+import { clearNotificationIntro } from '../native/notificationIntro';
 
 import { isClassLikeName, getSavedStudentName } from '../utils/userUtils';
 export { isClassLikeName, getSavedStudentName };
@@ -196,6 +197,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     localStorage.removeItem('bakalari_mock_mode');
     localStorage.removeItem('bakalari_school_info');
     localStorage.removeItem('bakalari_user_profile');
+    clearNotificationIntro();
     useDataStore.getState().clearCache();
     set({
       isAuthenticated: false,

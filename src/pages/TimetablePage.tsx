@@ -20,6 +20,7 @@ import { LessonCard } from '../components/common/LessonCard';
 import { HolidayDetailsSheet } from '../components/common/HolidayDetailsSheet';
 import { LessonDetailsSheet } from '../components/common/LessonDetailsSheet';
 import { findLessonTopic } from '../domain/lessonTopic';
+import { homeworkDueInLesson } from '../domain/lessonHomework';
 import { Lesson, TestMark, TimetableData, TimetableDay, TimetableHour } from '../types/bakalari';
 import { getHolidayInfo, HolidayInfo } from '../utils/holidayUtils';
 import {
@@ -157,6 +158,7 @@ export const TimetablePage: React.FC = () => {
     fetchTimetable,
     getCachedTimetableWeek,
     testMarks,
+    homeworks,
     teachingTopics,
     isTeachingLoading,
     fetchTeachingTopics,
@@ -239,6 +241,9 @@ export const TimetablePage: React.FC = () => {
     activeTab !== 'permanent' && date && hourId !== undefined
       ? testMarks.find((mark) => mark.date === date && mark.hourId === hourId)
       : undefined;
+
+  const homeworkFor = (day?: TimetableDay, lesson?: Lesson) =>
+    activeTab === 'permanent' ? undefined : homeworkDueInLesson(homeworks, day, lesson);
 
   const openLesson = (lesson: Lesson, hour?: TimetableHour, day?: TimetableDay) => {
     setActiveLesson({ lesson, hour, day });
@@ -1203,6 +1208,7 @@ export const TimetablePage: React.FC = () => {
                           variant="matrix"
                           isOngoing={isCellToday && isHourCurrent}
                           testMark={activeTab === 'permanent' ? undefined : testMarkFor(day.date, hour.id)}
+                          homework={homeworkFor(day, lesson)}
                           onClick={() => lesson && openLesson(lesson, hour, day)}
                         />
 
@@ -1388,6 +1394,7 @@ export const TimetablePage: React.FC = () => {
                                 variant="compact"
                                 isOngoing={isCellToday && isCellCurrentHour}
                                 testMark={activeTab === 'permanent' ? undefined : testMarkFor(day.date, hour.id)}
+                                homework={homeworkFor(day, lesson)}
                                 onClick={() => lesson && openLesson(lesson, hour, day)}
                               />
 
@@ -1541,6 +1548,7 @@ export const TimetablePage: React.FC = () => {
                         radiusClass={responsiveGroupRadius(lessonIndex, selectedDay.atoms!.length, { base: 1, sm: 2, lg: 3 })}
                         isOngoing={isCellToday && isCellCurrentHour}
                         testMark={activeTab === 'permanent' || !selectedDay ? undefined : testMarkFor(selectedDay.date, hour?.id)}
+                        homework={homeworkFor(selectedDay, lesson)}
                         onClick={() => openLesson(lesson, hour, selectedDay)}
                       />
 
@@ -1612,6 +1620,7 @@ export const TimetablePage: React.FC = () => {
           isTopicLoading={shouldFetchTopic && isTeachingLoading}
           testSlot={testSlot}
           testMark={testMarkFor(testSlot?.date, testSlot?.hourId)}
+          homework={homeworkFor(activeLesson.day, activeLesson.lesson)}
           onClose={() => setActiveLesson(null)}
         />
       )}

@@ -58,6 +58,7 @@ export interface NativePreferences {
   notifyMessages: boolean;
   notifyTimetable: boolean;
   notifyHomework: boolean;
+  notifySummary: boolean;
   nightRestEnabled: boolean;
   nightStartMinutes: number;
   nightEndMinutes: number;

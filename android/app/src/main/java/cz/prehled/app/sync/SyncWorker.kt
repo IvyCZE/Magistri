@@ -21,7 +21,11 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
     private fun run(): SyncOutcome {
         val outcome = Graph.syncEngine(applicationContext).sync(force = false)
         val notifier = Graph.notifier(applicationContext)
-        NotificationDelivery.deliver(outcome, Graph.stateStore(applicationContext), LocalDateTime.now(), notifier::post)
+        val now = LocalDateTime.now()
+        NotificationDelivery.deliver(outcome, Graph.stateStore(applicationContext), now, notifier::post)
+        if (outcome is SyncOutcome.Updated) {
+            NotificationDelivery.deliverSummary(Graph.snapshotStore(applicationContext).load(), Graph.stateStore(applicationContext), now, notifier::post)
+        }
         if (outcome is SyncOutcome.Updated || outcome is SyncOutcome.SessionExpired) runBlocking { WidgetUpdater.refresh(applicationContext) }
         return outcome
     }
