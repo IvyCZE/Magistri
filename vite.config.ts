@@ -6,11 +6,11 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { createProxyHandler } from './server/proxy.mjs';
 
 const appVersion: string = JSON.parse(
-  fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8'),
+  fs.readFileSync(path.resolve(import.meta.dirname, 'package.json'), 'utf-8'),
 ).version;
 
 const appName: string = JSON.parse(
-  fs.readFileSync(path.resolve(__dirname, 'app.config.json'), 'utf-8'),
+  fs.readFileSync(path.resolve(import.meta.dirname, 'app.config.json'), 'utf-8'),
 ).appName;
 
 // Vite's SPA fallback would otherwise serve the app at this extensionless URL.
@@ -40,10 +40,10 @@ function appNamePlugin(): Plugin {
     },
     transformIndexHtml: fill,
     configureServer(server) {
-      servePrivacyPage(server, path.resolve(__dirname, 'public'));
+      servePrivacyPage(server, path.resolve(import.meta.dirname, 'public'));
       server.middlewares.use('/privacy.html', (_req, res) => {
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
-        res.end(fill(fs.readFileSync(path.resolve(__dirname, 'public/privacy.html'), 'utf-8')));
+        res.end(fill(fs.readFileSync(path.resolve(import.meta.dirname, 'public/privacy.html'), 'utf-8')));
       });
     },
     configurePreviewServer(server) {
@@ -53,8 +53,8 @@ function appNamePlugin(): Plugin {
     writeBundle() {
       const file = path.join(outDir, 'privacy.html');
       if (fs.existsSync(file)) fs.writeFileSync(file, fill(fs.readFileSync(file, 'utf-8')));
-      fs.copyFileSync(path.resolve(__dirname, 'LICENSE'), path.join(outDir, 'license.txt'));
-      fs.copyFileSync(path.resolve(__dirname, 'NOTICE'), path.join(outDir, 'notice.txt'));
+      fs.copyFileSync(path.resolve(import.meta.dirname, 'LICENSE'), path.join(outDir, 'license.txt'));
+      fs.copyFileSync(path.resolve(import.meta.dirname, 'NOTICE'), path.join(outDir, 'notice.txt'));
     },
   };
 }
@@ -179,7 +179,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      '@': path.resolve(import.meta.dirname, './src'),
     },
   },
   server: {

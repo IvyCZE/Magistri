@@ -283,19 +283,24 @@ export const LessonCard: React.FC<LessonCardProps> = ({
         </div>
 
         {/* Row 2: Centered dynamically-scaled shortened subject name + change symbol (never truncated) */}
-        <div className="flex-1 flex items-center justify-center gap-1 min-w-0 w-full overflow-hidden text-center py-0.5 px-0.5">
+        <div className="flex-1 flex items-center justify-center gap-0.5 min-w-0 w-full overflow-hidden text-center py-0.5 px-0.5">
           <AutoFitSubjectText
             text={lesson.subjectAbbrev || lesson.subjectName}
             className={`${subjectColor || 'text-m3-on-surface'} ${subjectDecoration}`}
           />
 
-          {hasTest && kind !== 'canceled' ? (
-            <PencilLine className="size-3.5 text-pink-500 shrink-0" />
-          ) : ChangeIcon && (
-            <ChangeIcon className={`size-3.5 shrink-0 ${changeColor}`} />
-          )}
-          {hasHomework && (
-            <CheckSquare aria-label={t('lessonHomeworkBadge')} className="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          {/* Stacked, so two flags take the width of one and the subject keeps room in narrow cells. */}
+          {((hasTest && kind !== 'canceled') || ChangeIcon || hasHomework) && (
+            <div className="flex flex-col items-center gap-0.5 shrink-0">
+              {hasTest && kind !== 'canceled' ? (
+                <PencilLine className="size-3 text-pink-500 shrink-0" />
+              ) : ChangeIcon && (
+                <ChangeIcon className={`size-3 shrink-0 ${changeColor}`} />
+              )}
+              {hasHomework && (
+                <CheckSquare aria-label={t('lessonHomeworkBadge')} className="size-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              )}
+            </div>
           )}
         </div>
 

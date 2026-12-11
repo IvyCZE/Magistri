@@ -162,7 +162,7 @@ data class LocalData(
             if (o == null) return LocalData()
             val done = o.obj("homeworkDone")?.let { d -> d.keys().asSequence().associateWith { d.optBoolean(it) } } ?: emptyMap()
             val custom = o.arr("customHomework").objects().map {
-                Homework(it.str("id"), it.str("subjectAbbrev"), it.str("subjectName"), it.str("content"), it.str("date"), it.str("deadline"), it.optBoolean("done"))
+                Homework(it.str("id"), it.str("subjectAbbrev"), it.str("subjectName"), it.str("content"), it.str("date"), it.str("deadline"), it.optBoolean("done"), subjectId = it.str("subjectId"))
             }
             val marks = o.arr("testMarks").objects().mapNotNull {
                 val date = it.str("date").take(10)

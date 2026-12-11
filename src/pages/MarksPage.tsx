@@ -180,7 +180,6 @@ export const MarksPage: React.FC = () => {
                       </h3>
                       <div className="flex items-center gap-1.5 text-xs text-m3-on-surface-variant mt-0.5 whitespace-nowrap min-w-0">
                         <span className="truncate min-w-0">{subj.teacherName}</span>
-                        <span className="shrink-0">•</span>
                         <span className="shrink-0 font-medium whitespace-nowrap">{t('marksCount', { count: subj.marks.length })}</span>
                       </div>
                     </div>

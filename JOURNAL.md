@@ -5,6 +5,13 @@ under the Entries heading with a date and short title.
 
 ## Entries
 
+### [2026-12-11] Prepared Magistři v1.9.0
+
+- The home timetable heading shows the day's test and homework counts after the date (only the non-zero ones). A new "Tests and homework" Android widget shows the counts for one school day: today while lessons run, then the next school day, with arrows for up to ten school days. The timetable widget marks lessons with homework due that day, using the same rule as the app (the first held lesson of the subject). Native homework now keeps its subject id for that match.
+- In narrow timetable cells the test, change and homework icons are smaller and stacked, so the subject stays readable. The marks subject list no longer shows a dot before the mark count.
+- Dependencies updated (React 19.3, Vite 8 with plugin-react 6, TypeScript 7, Capacitor 8.6.3, CI actions); `npm audit` is clean again with overrides for `tar` and `css-select`.
+- Android source changed, so the version is the minor bump `1.9.0` (version code 10900).
+- The public-file, license and audit checks, build, 252 web tests (one skipped), 16 proxy tests and 147 Android unit tests passed. The signed APK has the existing v2 signer, application ID `yt.ivy.vistaria` and version 1.9.0 / 10900, and its web assets match the build.
 ### [2026-12-10] Prepared Magistři v1.8.0
 
 - Notifications gained an after-school summary of the next school day's tests and homework (own setting, on by default, sent once a day after the last lesson). Signing in on Android now shows a one-time screen that explains the notifications and offers to enable them or continue without them. It is skipped when notifications are already on and for the demo account.

@@ -68,6 +68,7 @@ internal fun WidgetShell(
     background: String = "surfaceContainer",
     /** The snapshot section the widget shows, so the "Updated ... ago" note follows its own download. */
     section: String? = null,
+    showHeader: Boolean = true,
     header: (@Composable RowScope.() -> Unit)? = null,
     body: @Composable ColumnScope.() -> Unit,
 ) {
@@ -82,7 +83,7 @@ internal fun WidgetShell(
             .clickable(actionStartActivity(WidgetData.openIntent(context, deepLink))),
     ) {
         Column(modifier = GlanceModifier.fillMaxSize()) {
-            Row(modifier = GlanceModifier.fillMaxWidth().height(if (compact) 28.dp else HEADER_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
+            if (showHeader) Row(modifier = GlanceModifier.fillMaxWidth().height(if (compact) 28.dp else HEADER_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
                 if (header != null) header() else {
                     Text(title, style = textStyle(colors.cp("primary"), 15, bold = true), maxLines = 1, modifier = GlanceModifier.defaultWeight())
                     if (subtitle != null) Text(subtitle, style = textStyle(colors.cp("onSurfaceVariant"), 11), maxLines = 1)

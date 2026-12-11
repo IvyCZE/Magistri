@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, CalendarDays, ChevronRight, Loader2 } from 'lucide-react';
+import { Calendar, CalendarDays, CheckSquare, ChevronRight, Loader2, PencilLine } from 'lucide-react';
 import { useDataStore } from '../../stores/dataStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { LessonCard } from '../common/LessonCard';
@@ -7,6 +7,8 @@ import { formatCzechDate, getAppDate, getCurrentTimetableHour, parseTimeToMinute
 import { getHolidayInfo } from '../../utils/holidayUtils';
 import { selectTimetableDay } from '../../domain/timetableSelection';
 import { homeworkDueInLesson } from '../../domain/lessonHomework';
+import { dayWorkload } from '../../domain/dayWorkload';
+import { toIsoDate } from '../../domain/time';
 
 export const TimetableWidget: React.FC = () => {
   const {
@@ -209,6 +211,11 @@ export const TimetableWidget: React.FC = () => {
   const headingDate = language === 'cs' && (selection.isToday || selection.isTomorrow)
     ? shortDate.replace(/\s+/g, '')
     : shortDate;
+  const workload = React.useMemo(
+    () => dayWorkload(todayData, testMarks, homeworks, toIsoDate(now)),
+    [todayData, testMarks, homeworks, now],
+  );
+  const showWorkload = Boolean(todayData?.date) && effectiveHours.length > 0 && (workload.tests > 0 || workload.homework > 0);
 
   return (
     <div className="w-full flex flex-col gap-2.5">
@@ -217,6 +224,20 @@ export const TimetableWidget: React.FC = () => {
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <h3 className="text-base sm:text-lg font-bold font-display text-m3-on-surface">
             {heading}{headingDate && <> <span className="whitespace-nowrap">({headingDate})</span></>}
+            {showWorkload && (
+              <span className="ml-3 inline-flex items-center gap-2.5 whitespace-nowrap align-middle text-sm font-bold">
+                {workload.tests > 0 && (
+                  <span className="inline-flex items-center gap-0.5" title={t('dayTests')} aria-label={`${t('dayTests')}: ${workload.tests}`}>
+                    {workload.tests}<PencilLine aria-hidden="true" className="size-3.5" />
+                  </span>
+                )}
+                {workload.homework > 0 && (
+                  <span className="inline-flex items-center gap-0.5" title={t('homework')} aria-label={`${t('homework')}: ${workload.homework}`}>
+                    {workload.homework}<CheckSquare aria-hidden="true" className="size-3.5" />
+                  </span>
+                )}
+              </span>
+            )}
           </h3>
           {isTimetableLoading || isRefreshing ? (
             <Loader2 aria-hidden="true" className="size-3 shrink-0 animate-spin text-m3-primary" />

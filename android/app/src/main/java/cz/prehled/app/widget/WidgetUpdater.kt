@@ -25,12 +25,12 @@ object WidgetUpdater {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val glanceWidgets: List<GlanceAppWidget> = listOf(
-        TimetableWidget(), MarksWidget(), MessagesWidget(), HomeworkWidget(), EventsWidget(),
+        TimetableWidget(), MarksWidget(), MessagesWidget(), HomeworkWidget(), EventsWidget(), WorkloadWidget(),
     )
 
     private val providers = listOf(
         TimetableWidgetReceiver::class.java, MarksWidgetReceiver::class.java, MessagesWidgetReceiver::class.java,
-        HomeworkWidgetReceiver::class.java, EventsWidgetReceiver::class.java, CountdownWidgetProvider::class.java, DayCountdownWidgetProvider::class.java,
+        HomeworkWidgetReceiver::class.java, EventsWidgetReceiver::class.java, WorkloadWidgetReceiver::class.java, CountdownWidgetProvider::class.java, DayCountdownWidgetProvider::class.java,
     )
 
     fun hasWidgets(context: Context): Boolean {

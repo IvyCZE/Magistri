@@ -71,6 +71,7 @@ export interface NativePreferences {
 export interface NativeLocalData {
   customHomework: Array<{
     id: string;
+    subjectId: string;
     subjectAbbrev: string;
     subjectName: string;
     content: string;

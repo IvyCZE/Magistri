@@ -83,6 +83,8 @@ data class Homework(
     val deadline: String,
     val done: Boolean,
     val closed: Boolean = false,
+    /** Empty for snapshots written before it was stored, and for custom homework without a subject. */
+    val subjectId: String = "",
 ) {
     val deadlineDate: LocalDate?
         get() = runCatching { LocalDate.parse(deadline.take(10)) }.getOrNull()

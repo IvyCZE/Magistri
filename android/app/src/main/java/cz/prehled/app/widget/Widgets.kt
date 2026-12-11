@@ -129,6 +129,7 @@ private fun TimetableContent(input: WidgetInputs, colors: WidgetColors) {
     val model = TimetableModel.build(input)
     val title = model.dayLabel.ifEmpty { input.text.pick("Rozvrh", "Timetable") }
     val subtitle = listOfNotNull(model.dateText.takeIf { it.isNotEmpty() }, model.permanentBadge).joinToString(" · ").ifEmpty { null }
+    val homeworkLabel = input.text.pick("Úkol", "Homework")
     WidgetShell(input, colors, title, subtitle, "prehled://open/timetable", section = "timetableActual") {
         if (model.emptyText != null && model.followingDays.isEmpty()) {
             StatusText(model.emptyText, colors)
@@ -143,7 +144,7 @@ private fun TimetableContent(input: WidgetInputs, colors: WidgetColors) {
             }
             RowList(items) { item ->
                 when (item) {
-                    is TimetableItem.Lesson -> LessonRowView(item.row, colors, LIST_ROW_HEIGHT.dp)
+                    is TimetableItem.Lesson -> LessonRowView(item.row, colors, LIST_ROW_HEIGHT.dp, homeworkLabel)
                     TimetableItem.NowLine -> NowLine(colors)
                     is TimetableItem.DayHeader -> DayHeader(item, colors)
                     is TimetableItem.Holiday -> Box(modifier = GlanceModifier.fillMaxWidth().padding(vertical = 2.dp)) { HolidayCard(item.title, item.badge, colors) }
@@ -191,7 +192,7 @@ internal fun HolidayCard(title: String, badge: String?, colors: WidgetColors) {
  * theme colour, the chip is inverted.
  */
 @Composable
-private fun LessonRowView(row: LessonRow, colors: WidgetColors, height: Dp) {
+private fun LessonRowView(row: LessonRow, colors: WidgetColors, height: Dp, homeworkLabel: String) {
     val canceled = row.badgeKind == ChangeKind.CANCELED
     val current = row.isCurrent
     val onBg = if (current) colors.cp("onPrimary") else colors.cp("onSurface")
@@ -243,7 +244,11 @@ private fun LessonRowView(row: LessonRow, colors: WidgetColors, height: Dp) {
             }
         }
         if (row.hasTest) {
-            Pill("Test", TEST_PILL_BACKGROUND, TEST_PILL_TEXT)
+            Pill("Test", TEST_PILL_BACKGROUND, PILL_TEXT)
+            if (row.hasHomework || row.badge != null) RowSpacer(4.dp)
+        }
+        if (row.hasHomework) {
+            Pill(homeworkLabel, HOMEWORK_PILL_BACKGROUND, PILL_TEXT)
             if (row.badge != null) RowSpacer(4.dp)
         }
         if (row.badge != null) {
@@ -253,9 +258,11 @@ private fun LessonRowView(row: LessonRow, colors: WidgetColors, height: Dp) {
     }
 }
 
-// Pink like the test flag in the web app; no Material role is pink, so it is fixed in both themes.
+// Pink and emerald like the test and homework flags in the web app; no Material role matches
+// them, so they are fixed in both themes.
 private val TEST_PILL_BACKGROUND = ColorProvider(Color(0xFFEC4899))
-private val TEST_PILL_TEXT = ColorProvider(Color.White)
+private val HOMEWORK_PILL_BACKGROUND = ColorProvider(Color(0xFF10B981))
+private val PILL_TEXT = ColorProvider(Color.White)
 
 private fun changeRoles(kind: ChangeKind?): Pair<String, String> = when (kind) {
     ChangeKind.CANCELED -> "errorContainer" to "onErrorContainer"

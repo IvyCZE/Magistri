@@ -14,4 +14,6 @@
     <string name="widget_homework_description">Aktivní úkoly s termíny.</string>
     <string name="widget_events_label">Akce</string>
     <string name="widget_events_description">Nadcházející školní akce.</string>
+    <string name="widget_workload_label">Testy a úkoly</string>
+    <string name="widget_workload_description">Kolik testů a úkolů čeká na školní den. Šipkami přepnete den.</string>
 </resources>

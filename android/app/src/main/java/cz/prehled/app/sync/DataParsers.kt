@@ -49,6 +49,7 @@ object HomeworkParser {
                 deadline = h.str("DateEnd").dateOnly(),
                 done = h.truthy("Done") || h.truthy("Finished"),
                 closed = h.optBoolean("Closed"),
+                subjectId = subject?.firstStr("Id", "ID") ?: "",
             )
         }
 }

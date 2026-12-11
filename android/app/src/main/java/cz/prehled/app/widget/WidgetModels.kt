@@ -6,6 +6,7 @@ import cz.prehled.app.domain.CountdownLabel
 import cz.prehled.app.domain.CountdownMode
 import cz.prehled.app.domain.CountdownState
 import cz.prehled.app.domain.Day
+import cz.prehled.app.domain.Homework
 import cz.prehled.app.domain.Lesson
 import cz.prehled.app.domain.TestMark
 import cz.prehled.app.domain.LessonChange
@@ -61,6 +62,13 @@ class WidgetText(language: String) {
     }
 
     fun moreItems(n: Int) = pick("+$n dalších", "+$n more")
+
+    fun testCount(n: Int) = if (cs) czechCount(n, "test", "testy", "testů") else "$n ${if (n == 1) "test" else "tests"}"
+
+    fun homeworkCount(n: Int) = if (cs) czechCount(n, "úkol", "úkoly", "úkolů") else "$n homework ${if (n == 1) "task" else "tasks"}"
+
+    private fun czechCount(n: Int, one: String, few: String, many: String) =
+        "$n " + when (n) { 1 -> one; in 2..4 -> few; else -> many }
 
     fun updatedAgo(ageMs: Long): String {
         val minutes = (ageMs / 60_000).coerceAtLeast(0)
@@ -159,6 +167,8 @@ data class LessonRow(
     val subjectChanged: Boolean = false,
     /** The user flagged a test in this hour. */
     val hasTest: Boolean = false,
+    /** Open homework of this subject is due this day and this is the subject's first lesson that day. */
+    val hasHomework: Boolean = false,
 )
 
 data class TimetableModel(
@@ -215,6 +225,7 @@ data class TimetableModel(
             }
 
             val nowMin = input.now.hour * 60 + input.now.minute
+            val homeworkLessons = if (selection.isPerm) emptySet() else homeworkLessonIds(input.snapshot?.homework.orEmpty(), day)
             val rows = day.lessons
                 .map { lesson -> lesson to selection.hours.firstOrNull { it.id == lesson.hourId } }
                 .sortedBy { (_, hour) -> parseTimeToMinutes(hour?.beginTime) ?: 0 }
@@ -240,6 +251,7 @@ data class TimetableModel(
                         teacherChanged = kind == ChangeKind.SUBSTITUTION,
                         subjectChanged = kind == ChangeKind.ADDED,
                         hasTest = test != null,
+                        hasHomework = lesson.id in homeworkLessons,
                     )
                 }
 
@@ -252,6 +264,24 @@ data class TimetableModel(
                 else beginOf.indexOfFirst { it != null && it > nowMin }.takeIf { it >= 0 }
 
             return TimetableModel(label, dateText, selection.isPerm, perm, null, null, rows, if (rows.isEmpty()) t.noLessons else null, breakBeforeLesson)
+        }
+
+        private val CANCELED = setOf("Canceled", "Removed")
+
+        private fun sameSubject(subjectId: String, abbrev: String, lesson: Lesson) =
+            (subjectId.isNotEmpty() && subjectId == lesson.subjectId) || (abbrev.isNotEmpty() && abbrev == lesson.subjectAbbrev)
+
+        /**
+         * Port of homeworkDueInLesson in the web app: Bakaláři gives a deadline date but no hour, so
+         * open homework due this day marks only the first lesson of its subject that is not canceled.
+         */
+        private fun homeworkLessonIds(homework: List<Homework>, day: Day): Set<String> {
+            val date = runCatching { LocalDate.parse(day.date.take(10)) }.getOrNull() ?: return emptySet()
+            val held = day.lessons.filter { it.change?.type !in CANCELED }.sortedBy { it.hourId }
+            return homework
+                .filter { !it.done && !it.closed && it.deadlineDate == date }
+                .mapNotNull { hw -> held.firstOrNull { sameSubject(hw.subjectId, hw.subjectAbbrev, it) }?.id }
+                .toSet()
         }
 
         private val TITLES = Regex("^(Mgr\\.?|PhDr\\.?|Ing\\.?|RNDr\\.?|Bc\\.?|BcA\\.?|doc\\.?|prof\\.?|PaedDr\\.?|MUDr\\.?|JUDr\\.?)\\s+", RegexOption.IGNORE_CASE)
@@ -273,6 +303,73 @@ data class TimetableModel(
                 "Added" -> t.pick("Přidáno", "Added") to ChangeKind.ADDED
                 else -> (change.typeName?.takeIf { it.isNotEmpty() } ?: t.pick("Změna", "Change")) to ChangeKind.OTHER
             }
+        }
+    }
+}
+
+/** One school day in the tests-and-homework widget. The lists hold one subject short per test or task. */
+data class WorkloadDay(
+    val date: LocalDate,
+    val dayLabel: String,
+    val dateText: String,
+    val tests: List<String>,
+    val homework: List<String>,
+)
+
+/**
+ * The school days the tests-and-homework widget can page through. The first one is where the
+ * widget starts: today while lessons still run, then the next school day.
+ */
+data class WorkloadModel(val days: List<WorkloadDay>, val emptyText: String?) {
+    companion object {
+        /** How many school days the arrows can reach; the lookup covers two calendar weeks anyway. */
+        const val MAX_DAYS = 10
+        private val CANCELED = setOf("Canceled", "Removed")
+
+        fun build(input: WidgetInputs): WorkloadModel {
+            val t = input.text
+            val s = input.snapshot
+            val actual = s?.timetableActual ?: return WorkloadModel(emptyList(), t.noTimetable)
+            val permanent = s.timetablePermanent ?: Timetable.EMPTY
+            val today = input.now.toLocalDate()
+            val todayRuns = selectTimetableDay(input.now, actual, permanent, s.timetableNext, t.lang).isToday
+
+            val selections = followingTimetableDays(today, today.minusDays(1), MAX_DAYS + 1, actual, permanent, s.timetableNext, t.lang)
+                .filter { it.day?.lessons?.isNotEmpty() == true }
+                .filter { todayRuns || it.day?.date != today.toString() }
+                .take(MAX_DAYS)
+
+            var after = if (selections.firstOrNull()?.day?.date == today.toString()) today.minusDays(1) else today
+            val days = selections.mapNotNull { selection ->
+                val day = selection.day ?: return@mapNotNull null
+                val date = runCatching { LocalDate.parse(day.date.take(10)) }.getOrNull() ?: return@mapNotNull null
+                val from = after
+                after = date
+                val tests = input.testMarks.filter { it.date == day.date.take(10) }.mapNotNull { mark ->
+                    day.lessons.firstOrNull { it.hourId == mark.hourId }
+                        ?.takeIf { it.change?.type !in CANCELED }
+                        ?.let { it.subjectAbbrev.ifEmpty { it.subjectName } }
+                }
+                // Homework due on the free days before a school day has to be done by that day.
+                val homework = s.homework
+                    .filter { hw -> !hw.done && !hw.closed && hw.deadlineDate?.let { it.isAfter(from) && !it.isAfter(date) } == true }
+                    .map { it.subjectAbbrev.ifEmpty { it.subjectName } }
+                val weekday = t.weekdayName(date)
+                val relative = when (date) {
+                    today -> t.today
+                    today.plusDays(1) -> t.tomorrow
+                    else -> null
+                }
+                WorkloadDay(
+                    date,
+                    relative ?: weekday.replaceFirstChar { it.uppercase() },
+                    // Unspaced in Czech, like the home screen heading ("Pondělí (14.12.)").
+                    if (t.cs) t.shortDate(date).replace(" ", "") else t.shortDate(date),
+                    tests,
+                    homework,
+                )
+            }
+            return WorkloadModel(days, if (days.isEmpty()) t.noTimetable else null)
         }
     }
 }

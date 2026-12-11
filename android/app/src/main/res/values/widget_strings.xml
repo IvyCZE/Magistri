@@ -14,4 +14,6 @@
     <string name="widget_homework_description">Active homework with deadlines.</string>
     <string name="widget_events_label">Events</string>
     <string name="widget_events_description">Upcoming school events.</string>
+    <string name="widget_workload_label">Tests and homework</string>
+    <string name="widget_workload_description">How many tests and homework tasks a school day holds. Arrows switch the day.</string>
 </resources>

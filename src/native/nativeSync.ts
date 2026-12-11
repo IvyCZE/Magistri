@@ -42,6 +42,7 @@ function pushLocalData() {
   return setNativeLocalData({
     customHomework: customHomeworks.map((h) => ({
       id: h.id,
+      subjectId: h.subjectId,
       subjectAbbrev: h.subjectAbbrev,
       subjectName: h.subjectName,
       content: h.content,
