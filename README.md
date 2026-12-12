@@ -5,6 +5,8 @@ Bakaláři school management system. Magistři is available in Czech and English
 as an Android app and an installable web app. Demo mode lets you explore it
 without a school account.
 
+Magistři 1.9.0: [Download APK](https://github.com/IvyCZE/Magistri/releases/download/v1.9.0/magistri-1.9.0-release.apk)
+
 ## Screenshots
 
 <div align="center">
